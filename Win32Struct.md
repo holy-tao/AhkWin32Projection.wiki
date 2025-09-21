@@ -6,6 +6,28 @@
 > [!CAUTION]
 > It is possible for multiple proxy objects can point to the same struct in memory, or for a proxy to point to invalid memory. This library does **not** improve memory safety at all, if anything, it makes it easier to cause MemoryErrors. Care must be taken to prevent access violations.
 
+## Table of Contents
+
+- [Table of Contents](#table-of-contents)
+- [Instance Methods](#instance-methods)
+    - [__New](#__new)
+    - [Clone](#clone)
+    - [CopyTo](#copyto)
+    - [MemoryEquals](#memoryequals)
+    - [Fill/Clear](#fill/clear)
+    - [ToString](#tostring)
+    - [ToHexString](#tohexstring)
+    - [HexDump](#hexdump)
+- [Instance Properties](#instance-properties)
+    - [ptr](#ptr)
+    - [size](#size)
+- [Static Methods](#static-methods)
+    - [ResolveToPtr](#resolvetoptr)
+- [Static Properties](#static-properties)
+    - [sizeof](#sizeof)
+    - [packingSize](#packingSize)
+    - [packedSize](#packedSize)
+
 ## Instance Methods
 
 ### [__New](https://www.autohotkey.com/docs/v2/Objects.htm#Custom_NewDelete)
@@ -17,8 +39,8 @@ win32StructObj := Win32Struct([ptr := 0])
 ```
 
 #### ptr
->Type: Integer
->
+> Type: Integer
+> 
 > The memory address at which to initialize the struct. If this is 0, a new [`Buffer`](https://www.autohotkey.com/docs/v2/lib/Buffer.htm) is created as the proxy's backing memory store, and the proxy's `ptr` property is equal to the buffer's `ptr` property.
 >
 > The size of a `Win32Struct` object is by default 0, but is overridden by classes extending it using the `sizeof` property.
@@ -89,3 +111,150 @@ memoryEqual := win32StructObj.MemoryEquals(other, [&matchingBytes])
 > Type: Boolean
 >
 > This method returns 1 if the memory blocks are equal and 0 if they are not.
+
+---
+
+### Fill / Clear
+
+Fills the structure with a value. `Clear()` is equivalent to `Fill(0)`.
+
+```autohotkey v2
+win32StructObj.Fill(byte)
+win32StructObj.Clear()
+```
+
+#### byte
+> Type: Integer
+>
+> The byte to fill the struct with. If the number supplied fits into more than one byte, the lowest-order byte is used. The valid range is 0 - 255, or `0x00` to `0xFF` in hex.
+
+---
+
+### ToString
+
+Returns a string containing the struct's type, size, and location. See also [`String()`](https://www.autohotkey.com/docs/v2/lib/String.htm).
+
+```autohotkey v2
+myString := win32StructObj.ToString()
+myString := String(win32StructObj)
+```
+
+#### Return Value
+> Type: String
+>
+> A string in the format "STRUCTNAME <SIZE bytes at LOCATION>"
+
+---
+
+### ToHexString
+
+Returns an unformatted string containing the contents of the struct in hex.
+
+```autohotkey v2
+hexString := win32StructObj.ToHexString()
+```
+
+For a much more readable hex representation, use [`HexDump`](#hexdump).
+
+#### Return Value
+> Type: String
+>
+> An unformatted hex string representing the contents of the struct
+
+---
+
+### HexDump
+
+Returns a formatted string containing the contents of the struct in hex, as well as an ASCII representation of its values.
+
+```autohotkey v2
+hexDump := win32StructObj.HexDump()
+```
+
+A hex dump looks something like this (this is a [`CHOOSECOLORW`](https://github.com/holy-tao/AhkWin32Projection/blob/main/Windows/Win32/UI/Controls/Dialogs/CHOOSECOLORW.ahk) struct):
+``` plaintext
+48 00 00 00 00 00 00 00  F8 02 05 00 00 00 00 00  |H...............|
+00 00 00 00 00 00 00 00  F9 F9 F9 00 00 00 00 00  |................|
+90 40 92 00 00 00 00 00  81 00 00 00 00 00 00 00  |.@..............|
+00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00 00 00 00 00 00 00 00  -- -- -- -- -- -- -- --  |........        |
+```
+
+#### Return Value
+> Type: String
+>
+> A formatted hex dump representing the contents of the struct
+
+## Instance Properties
+
+### ptr
+> Type: Integer
+>
+> The struct's current memory address. If the struct is backed by a Buffer, this is the buffer's [ptr](https://www.autohotkey.com/docs/v2/lib/Buffer.htm#Ptr) property, otherwise, it is the value passed to the struct's `__New` method. Note that unlike native AutoHotkey buffers, `Win32Struct` objects cannot be moved or resized
+
+---
+
+### size
+> Type: Integer
+> 
+> The size of the proxy's struct in bytes.
+
+## Static Methods
+
+### ResolveToPtr
+
+Takes in a pointer or buffer-like object and retrieves its pointer and optionally its size. This method also strictly validates the types of these properties.
+
+```autohotkey v2
+pointer := Win32Struct.ResolveToPtr(ptrOrBufferLike, [&size := 0])
+```
+
+This method throws a [`TypeError`](https://www.autohotkey.com/docs/v2/lib/Error.htm#TypeError) if:
+* `ptrOrBufferLike` is not an Integer or buffer-like object
+* `ptrOrBufferLike`'s `ptr` property or `size` property is not a pure Integer
+
+#### ptrOrBufferLike
+> Type: Integer | [Buffer-Like Object](https://www.autohotkey.com/docs/v2/lib/Buffer.htm#like)
+>
+> The object to resolve. If this is an Object, it is checked for Integer `ptr` and `size` properties. If it is an integer, it is returned as-is.
+
+#### &size
+> Type: VarRef<Integer>
+>
+> An optional output variable in which to store the size of the input object, if it is a buffer-like object. If not, this value is unchanged.
+
+#### Return Value
+> Type: Integer
+>
+> This method returns the resolved pointer.
+
+## Static Properties
+
+### sizeof
+> Type: Integer
+>
+> The size of the struct in bytes
+
+---
+
+### packingSize
+> Type: Integer
+> 
+> The byte-boundary upon which the struct must align for packing purposes.
+
+---
+
+### packedSize
+> Type: Integer
+>
+> The actual amount of memory that the struct takes up, including padding to account for its [packing size](#packingSize). For example, on a 64-bit system, the following struct would have a packing size of 8, as the example pointer must align on an 8-byte boundary:
+> ```c++
+> typedef struct EXAMPLE {
+>     void* examplePtr;
+>     int exampleInt;
+> } EXAMPLE;
+> ```
+> But the size of all of its members is 12 bytes. From this, we get the following size values:
+> - `sizeof`: 12
+> - `packingSize`: 8
+> - `packedSize`: 16
