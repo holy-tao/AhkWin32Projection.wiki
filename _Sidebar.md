@@ -1,3 +1,2 @@
-| Documentation |
-|:--------------|
-|[`Win32Struct`](../Win32Struct)  |
+### Documentation
+- [`Win32Struct`](../Win32Struct)
