@@ -40,12 +40,15 @@ You'll note that not all interfaces have assosciated classes. Such interfaces ca
 
 COM objects created by Win32 API calls are created in the address space of the dll where the function resides. As such, if you allow `DllCall` to automatically unload the dll after the function returns, any returned COM pointers will also be invalidated, and using them will result in access violations. To prevent this, you must [load the dll explicitly](https://www.autohotkey.com/docs/v2/lib/DllCall.htm#load) or use [`#DllLoad`](https://www.autohotkey.com/docs/v2/lib/_DllLoad.htm).
 
-> [!IMPORTANT]
-> A COM object's dll must remain loaded for the entirety of the object's lifetime.
-
-COM interface proxies will call [`Release`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-release) when they are disposed of in [`__Delete`](https://www.autohotkey.com/docs/v2/Objects.htm#Custom_NewDelete). In most cases you do not need to care about this behavior; because `QueryInterface` calls [`AddRef`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-addref) when it succeeds, the proxy simply releases this reference when it is deleted. However, if you copy an interface, you will need to manually increment the reference counter to avoid double-free problems.
+> [!CAUTION]
+> A COM object's dll must remain loaded for the ***entirety of the object's lifetime***. If the dll is unloaded before the object, the object will be invalidated, and future calls to its methods (including the `Release()` when the proxy is disposed of) will cause access violations, crashing your program.
 
 ### Working with COM Interfaces
+
+#### Reference Counting
+COM interface proxies will call [`Release`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-release) when they are disposed of in [`__Delete`](https://www.autohotkey.com/docs/v2/Objects.htm#Custom_NewDelete). In most cases you do not need to care about this behavior; because `QueryInterface` calls [`AddRef`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-addref) when it succeeds, the proxy simply releases this reference when it is deleted. However, if you copy an interface, you will need to manually increment the reference counter to avoid double-free problems.
+
+See also [Rules for Managing Reference Counts - Win32 apps | Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/com/rules-for-managing-reference-counts)
 
 #### Variants
 
@@ -63,6 +66,3 @@ vFalse := VARIANT({vt: VARENUM.VT_BOOL, boolVal: Foundation.VARIANT_FALSE})
 #### Strings
 
 Interface methods which take strings will automatically convert them to `BSTR` or `PWSTR` types if passed string literals or raw strings. When working with `BSTR` instances, make a note of the expected type of the parameter. If the parameter expects the `BSTR` value, you must pass `BSTR.Value` (or a literal, where the conversion is done for you), if it expects a _pointer_ to a `BSTR`, you must create the `BSTR` handle before calling the method.
-
-### The Win32ComInterface proxy object
-The `Win32ComInterface` proxy is a struct with a single pointer-sized member holding a pointer to the interface's virtual function table.
