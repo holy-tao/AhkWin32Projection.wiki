@@ -1,1 +1,55 @@
-# TODO
+The projection provides a relatively simple way to _implement_ COM interfaces as well as use them. Interfaces are implemented via "implementation objects" which define the methods to call; `Win32ComInterface` will create [callback addresses](https://www.autohotkey.com/docs/v2/lib/CallbackCreate.htm) and populate the virtual function table appropriately automatically.
+
+To implement an interface instead of initialize one with a pointer, simply pass an implementation object to its constructor.
+
+### Implementing [`IWinHttpRequestEvents`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-interface)
+As an example, let's implement the [`IWinHttpRequestEvents`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-interface), which allows us to make asynchronous HTTP requests with [`WinHttpRequest`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequest-interface) objects. To start, we'll need an implementation object. For this example, we'll define it in a class. `IWinHttpRequestEvents` defines four methods:
+Method | Description
+--- | ---
+[`OnError`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-onerror) | Occurs when there is a run-time error in the application.
+[`OnResponseDataAvailable`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-onresponsedataavailable) | Occurs when data is available from the response.
+[`OnResponseFinished`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-onresponsefinished) | Occurs when the response data is complete.
+[`OnResponseStart`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-onresponsestart) | Occurs when the response data starts to be received.
+
+Let's take a look at the signature for `OnResponseStart`:
+```c++
+void OnResponseStart(
+  [in] long Status,
+  [in] BSTR ContentType
+);
+```
+
+In C++, the method takes two parameters. However, in actual practice the first parameter of the function is the object pointer (see also [Implementing IUnknown in C](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/implementing-iunknown-in-c)). For our purposes, this is a pointer to the virtual function table of the interface, which can potentially be used to call other interface functions should we need to. This means that in AutoHotkey, we need prepend an extra parameter to our methods. Note the additional vTbl parameter below:
+
+```autohotkey
+class WinHttpRequestEventSink{
+    doneCallback := (*) => MsgBox("done!")
+
+    ;https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-onerror
+    OnError(vTbl, errorNumber, errorDescription){
+        desc := BSTR({Value: errorDescription})
+        throw Error(Format("(0x{1:0X}) {2}", errorNumber, String(desc)))
+    }
+
+    OnResponseDataAvailable(vTbl, data){
+        ; do stuff
+    }
+
+    OnResponseStart(vTbl, status, contentType){
+        ; do stuff
+    }
+
+    OnResponseFinished(vTbl){
+        this.doneCallback.Call()
+    }
+}
+```
+
+Note also that the names of our methods must exactly match the names of the functions in the metadata, and we must implement all interface methods. However, we do _not_ need to implement `IUnknown` methods; default implementations have been provided. Failing to do either of these things will cause an error. Now we can simply create an instance of this object and pass it to an interface constructor:
+
+```autohotkey
+eventSink := WinHttpRequestEventSink()
+eventSinkInterface := IWinHttpRequestEvents(eventSink)
+```
+
+`Win32Interface.Implement` will handle creating the virtual function table, and `__Delete` will clean up the callbacks for us.
