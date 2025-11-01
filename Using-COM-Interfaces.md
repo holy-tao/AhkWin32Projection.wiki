@@ -38,10 +38,12 @@ You'll note that not all interfaces have assosciated classes. Such interfaces ca
 
 ### COM Object Lifetimes
 
+COM objects created by Win32 API calls are created in the address space of the dll where the function resides. As such, if you allow `DllCall` to automatically unload the dll after the function returns, any returned COM pointers will also be invalidated, and using them will result in access violations. To prevent this, you must [load the dll explicitly](https://www.autohotkey.com/docs/v2/lib/DllCall.htm#load) or use [`#DllLoad`](https://www.autohotkey.com/docs/v2/lib/_DllLoad.htm).
+
 > [!IMPORTANT]
 > A COM object's dll must remain loaded for the entirety of the object's lifetime.
 
-COM objects created by Win32 API calls are created in the address space of the dll where the function resides. As such, if you allow `DllCall` to automatically unload the dll after the function returns, any returned COM pointers will also be invalidated, and using them will result in access violations. To prevent this, you must [load the dll explicitly](https://www.autohotkey.com/docs/v2/lib/DllCall.htm#load) or use [`#DllLoad`](https://www.autohotkey.com/docs/v2/lib/_DllLoad.htm).
+COM interface proxies will call [`Release`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-release) when they are disposed of in [`__Delete`](https://www.autohotkey.com/docs/v2/Objects.htm#Custom_NewDelete). In most cases you do not need to care about this behavior; because `QueryInterface` calls [`AddRef`](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-addref) when it succeeds, the proxy simply releases this reference when it is deleted. However, if you copy an interface, you will need to manually increment the reference counter to avoid double-free problems.
 
 ### Working with COM Interfaces
 
