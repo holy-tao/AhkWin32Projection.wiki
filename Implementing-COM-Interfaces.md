@@ -2,6 +2,11 @@ The projection provides a relatively simple way to _implement_ COM interfaces as
 
 To implement an interface instead of initialize one with a pointer, simply pass an implementation object to its constructor.
 
+#### Reference Counting
+COM interface implementation proxies store their reference count in the `refCount` property. You should never modify this value directly. If the AutoHotkey object falls out of scope with a reference count greater than zero, a MemoryError is thrown.
+
+`refCount` is always -1 for interfaces created at pointers.
+
 ### Implementing [`IWinHttpRequestEvents`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-interface)
 As an example, let's implement the [`IWinHttpRequestEvents`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequestevents-interface), which allows us to make asynchronous HTTP requests with [`WinHttpRequest`](https://learn.microsoft.com/en-us/windows/win32/winhttp/iwinhttprequest-interface) objects. To start, we'll need an implementation object. For this example, we'll define it in a class. `IWinHttpRequestEvents` defines four methods:
 Method | Description
