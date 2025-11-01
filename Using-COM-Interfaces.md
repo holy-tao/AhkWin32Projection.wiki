@@ -1,7 +1,7 @@
 Native AutoHotkey COM Interop only works with interfaces extending `IDispatch`. The COM bindings will allow you to work with COM interfaces that don't support it.
 
 > [!TIP]
-> Using generated bindings for COM interfaces is ***not easier*** than using native AutoHotkey COM interop. If the object you want to work with supports `IDispatch`, you should use a native [`ComObject`](https://www.autohotkey.com/docs/v2/lib/ComObject.htm).
+> Using generated bindings for COM interfaces is ***not easier*** than using native AutoHotkey COM interop. If the object you want to work with supports `IDispatch`, you should use a native [`ComObject`](https://www.autohotkey.com/docs/v2/lib/ComObject.htm). It is also possible to mix the two approaches, using native COM interop where possible and projected interfaces where not.
 
 While it is possible to use the bindings for COM objects that _do_ support `IDispatch`, I recommend against doing so, as it will require, among other things, manually creating `VARIANT` structures and types and manually handling reference counts. `ComObject` also provides quality-of-life utilities that the bindings don't (yet), like iterators for iterable properties, the ability to use property getters and setters for applicable COM object properties, and automatic reference counting.
 
