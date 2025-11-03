@@ -10,23 +10,23 @@
 
 - [Table of Contents](#table-of-contents)
 - [Instance Methods](#instance-methods)
-    - [__New](#__new)
-    - [Clone](#clone)
-    - [CopyTo](#copyto)
-    - [MemoryEquals](#memoryequals)
-    - [Fill/Clear](#fill/clear)
-    - [ToString](#tostring)
-    - [ToHexString](#tohexstring)
-    - [HexDump](#hexdump)
+  - [\_\_New](#__new)
+  - [Clone](#clone)
+  - [CopyTo](#copyto)
+  - [MemoryEquals](#memoryequals)
+  - [Fill / Clear](#fill--clear)
+  - [ToString](#tostring)
+  - [ToHexString](#tohexstring)
+  - [HexDump](#hexdump)
 - [Instance Properties](#instance-properties)
-    - [ptr](#ptr)
-    - [size](#size)
+  - [ptr](#ptr-1)
+  - [size](#size)
 - [Static Methods](#static-methods)
-    - [ResolveToPtr](#resolvetoptr)
+  - [ResolveToPtr](#resolvetoptr)
 - [Static Properties](#static-properties)
-    - [sizeof](#sizeof)
-    - [packingSize](#packingSize)
-    - [packedSize](#packedSize)
+  - [sizeof](#sizeof)
+  - [packingSize](#packingsize)
+  - [packedSize](#packedsize)
 
 ## Instance Methods
 
@@ -188,16 +188,16 @@ A hex dump looks something like this (this is a [`CHOOSECOLORW`](https://github.
 ## Instance Properties
 
 ### ptr
-> Type: Integer
->
-> The struct's current memory address. If the struct is backed by a Buffer, this is the buffer's [ptr](https://www.autohotkey.com/docs/v2/lib/Buffer.htm#Ptr) property, otherwise, it is the value passed to the struct's `__New` method. Note that unlike native AutoHotkey buffers, `Win32Struct` objects cannot be moved or resized
+Type: Integer
+
+The struct's current memory address. If the struct is backed by a Buffer, this is the buffer's [ptr](https://www.autohotkey.com/docs/v2/lib/Buffer.htm#Ptr) property, otherwise, it is the value passed to the struct's `__New` method. Note that unlike native AutoHotkey buffers, `Win32Struct` objects cannot be moved or resized
 
 ---
 
 ### size
-> Type: Integer
-> 
-> The size of the proxy's struct in bytes.
+Type: Integer
+
+The size of the proxy's struct in bytes.
 
 ## Static Methods
 
