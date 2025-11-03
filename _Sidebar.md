@@ -7,5 +7,5 @@
 
 ### API Documentation
 - [`Win32Struct`](./Win32Struct)
-- [`CStyleArrayList`](./CStyleArray.md)
-- [`Guid`](./Guid.md`)
+- [`CStyleArrayList`](./CStyleArray)
+- [`Guid`](./Guid)
