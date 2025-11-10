@@ -50,11 +50,20 @@ class WinHttpRequestEventSink{
 }
 ```
 
-Note also that the names of our methods must exactly match the names of the functions in the metadata, and we must implement all interface methods. However, we do _not_ need to implement `IUnknown` methods; default implementations have been provided. Failing to do either of these things will cause an error. Now we can simply create an instance of this object and pass it to an interface constructor:
+If implementing an interface with an anonymous object, remember that [fat arrow functions](https://www.autohotkey.com/docs/v2/Variables.htm#fat-arrow) _also_ need to account for the implicit `this` which is passed to all functions:
+
+```autohotkey
+eventSink := IWinHttpRequestEvents({
+    OnError(_this, vTbl, errorNumber, errorDesc) => MyFunc()
+    <...>
+})
+```
+
+Note also that the names of our methods must exactly match the names of the functions in the metadata, and we must implement all interface methods. However, we do _not_ need to implement `IUnknown` methods; default implementations have been provided. Failing to implement a method will cause an error. Now we can simply create an instance of this object and pass it to an interface constructor:
 
 ```autohotkey
 eventSink := WinHttpRequestEventSink()
 eventSinkInterface := IWinHttpRequestEvents(eventSink)
 ```
 
-`Win32Interface.Implement` will handle creating the virtual function table, and `__Delete` will clean up the callbacks for us.
+`Win32Interface.Implement` will handle creating the virtual function table, and `__Delete` will clean up the callback pointers for automatically. Note that you now need to manage the lifetimes of _both_ the implementation object and the interface. To functions that deal with Com interfaces, tn interface proxy created this way is indistinguishable from an interface implemented by e.g. a dll (without poking around its "private" backing fields).
