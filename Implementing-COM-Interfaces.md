@@ -24,7 +24,9 @@ void OnResponseStart(
 );
 ```
 
-In C++, the method takes two parameters. However, in actual practice the first parameter of the function is the object pointer (see also [Implementing IUnknown in C](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/implementing-iunknown-in-c)). For our purposes, this is a pointer to the virtual function table of the interface, which can potentially be used to call other interface functions should we need to. This means that in AutoHotkey, we need prepend an extra parameter to our methods. Note the additional vTbl parameter below:
+In C++, the method takes two parameters. However, in actual practice the first parameter of the function is the object pointer (see also [Implementing IUnknown in C](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/implementing-iunknown-in-c)). For our purposes, this is a pointer to the virtual function table of the interface, which can potentially be used to call other interface functions should we need to. This means that in AutoHotkey, we need prepend an extra parameter to our methods. Note the additional vTbl parameter below.
+
+For our implementation of `IWinHttpRequestEvents`, we'll only worry about errors and when the event is finished:
 
 ```autohotkey
 class WinHttpRequestEventSink{
@@ -67,3 +69,15 @@ eventSinkInterface := IWinHttpRequestEvents(eventSink)
 ```
 
 `Win32Interface.Implement` will handle creating the virtual function table, and `__Delete` will clean up the callback pointers for automatically. Note that you now need to manage the lifetimes of _both_ the implementation object and the interface. To functions that deal with Com interfaces, tn interface proxy created this way is indistinguishable from an interface implemented by e.g. a dll (without poking around its "private" backing fields).
+
+#### Other Callback Options
+By default, when creating callback addresses, `Win32ComInterface` will use the default [`CallbackCreate`](https://www.autohotkey.com/docs/v2/lib/CallbackCreate.htm) options:
+
+> If blank or omitted, a new [thread](https://www.autohotkey.com/docs/v2/misc/Threads.htm) will be started each time _Function_ is called, the standard calling convention will be used, and the parameters will be passed individually to _Function_.
+
+This is the appropriate for our event handler, but that may not be the case in all scenarios. You can include any of the `CallbackCreate` options as the second argument to `Win32ComInterface`'s constructor, and it will use them when creating the callbacks:
+
+```autohotkey
+eventSink := WinHttpRequestEventSink()
+eventSinkInterface := IWinHttpRequestEvents(eventSink)
+```
