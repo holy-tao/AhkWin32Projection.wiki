@@ -79,5 +79,5 @@ This is the appropriate for our event handler, but that may not be the case in a
 
 ```autohotkey
 eventSink := WinHttpRequestEventSink()
-eventSinkInterface := IWinHttpRequestEvents(eventSink)
+eventSinkInterface := IWinHttpRequestEvents(eventSink, "Fast")
 ```
