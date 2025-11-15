@@ -1,7 +1,7 @@
 The [fetch script](https://github.com/holy-tao/AhkWin32Projection/blob/main/Scripts/Fetch-AhkWin32.ps1) allows projects to include only the necessary files. You may prefer this approach over a library-based one if you intend to share or compile your script and don't want it to depend on 31,000-file repository. The fetch script is conceptually similar to the CsWin32 `NativeMethods.txt` source generation [scheme](https://microsoft.github.io/CsWin32/docs/getting-started.html); you specify the types that you want, and the script will download only those types and their dependencies.
 
 > [!IMPORTANT]
-> The fetch script requires [PowerShell 7+](https://github.com/PowerShell/PowerShell) (`pwsh.exe`).
+> The fetch script requires [PowerShell 7+](https://github.com/PowerShell/PowerShell) (`pwsh.exe`). See [Microsoft's install page](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows) for details on how to install it.
 
 The script will also emit a `Win32.includes.ahk` file which consists of a series of [`#Include`](https://www.autohotkey.com/docs/v2/lib/_Include.htm) directives that will import all of the types you specify, providing a single entry point into the bindings. In your AutoHotkey script, all you need to do is include the includes file:
 ```autohotkey
