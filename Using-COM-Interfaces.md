@@ -33,7 +33,7 @@ pUnk := Com.CoCreateInstance(IWinHttpRequest.CLSID, 0, CLSCTX.CLSCTX_INPROC_SERV
 httpRequest := IWinHttpRequest(pUnk)
 ```
 
-You'll note that not all interfaces have assosciated classes. Such interfaces cannot be created with `ComObject` or `CoCreateInstance`. In this case, the interface pointer must be obtained by calling some factory function. For example, `IXmlReader` interfaces are obtained by calling [`CreateXmlReader`](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms752822(v=vs.85)).
+You'll note that not all interfaces have assosciated classes. Such interfaces cannot be created with `ComObject` or `CoCreateInstance`. In this case, the interface pointer must be obtained by calling some factory function. For example, [`IXmlReader`](https://github.com/holy-tao/AhkWin32Projection/blob/main/Windows/Win32/Data/Xml/XmlLite/IXmlReader.ahk) interfaces are obtained by calling [`CreateXmlReader`](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms752822(v=vs.85)).
 
 ### COM Object Lifetimes
 
