@@ -29,9 +29,8 @@ You can also call `CoCreateInstance` directly. This approach theoretically has l
 #Include <Win32Projection/Windows/Win32/System/Com/CLSCTX>
 #Include <Win32Projection/Windows/Win32/Networking/WinHttp/IWinHttpRequest>
 
-pUnkBuf := Buffer(A_PtrSize)
-Com.CoCreateInstance(IWinHttpRequest.CLSID, 0, CLSCTX.CLSCTX_INPROC_SERVER, IUnknown.IID, pUnkBuf)
-httpRequest := IWinHttpRequest(NumGet(pUnkBuf, "ptr"))
+pUnk := Com.CoCreateInstance(IWinHttpRequest.CLSID, 0, CLSCTX.CLSCTX_INPROC_SERVER, IUnknown.IID)
+httpRequest := IWinHttpRequest(pUnk)
 ```
 
 You'll note that not all interfaces have assosciated classes. Such interfaces cannot be created with `ComObject` or `CoCreateInstance`. In this case, the interface pointer must be obtained by calling some factory function. For example, `IXmlReader` interfaces are obtained by calling [`CreateXmlReader`](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms752822(v=vs.85)).
