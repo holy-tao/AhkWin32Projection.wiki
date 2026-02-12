@@ -147,8 +147,8 @@ An async method will return one of the following interfaces:
 - [IAsyncOperationWithProgress](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.iasyncoperationwithprogress-2)
 
 The projection provides the following helper methods on each of these interfaces:
-- `Await`: synchronously waits until the action is finished, then returns the result of the operation (or throws if it failed):
-- `AwaitWithCallback`: starts a timer (default: 250ms) which polls the event until it finishes, the invokes a callback with its results, or an error object if it fails.
+- `Await`: synchronously waits until the action is finished, then returns the result of the operation (or throws if it failed).
+- `AwaitWithCallback`: starts a timer (default: 250ms) which polls the event until it finishes, the invokes a callback with a reference to the operation, which you can use to retrieve its results or handle failure.
 
 Both of these can be configured with an optional timeout and polling rate.
 
