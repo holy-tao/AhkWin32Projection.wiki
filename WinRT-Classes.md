@@ -13,7 +13,12 @@ Some WinRT classes support no-argument constructors - in this case, you can simp
 xmlDoc := XmlDocument()
 ```
 
-WinRT classes can also have static methods
+WinRT classes can also have static methods. These work as you'd expect:
+
+```autohotkey
+urlEscaped := Uri.EscapeComponent("fragment with spaces")
+MsgBox(String(urlEscaped)) ; fragment%20with%20spaces
+```
 
 ## Working with WinRT Classes
 
@@ -21,7 +26,7 @@ WinRT classes can also have static methods
 
 You may have noticed in the `Uri` example above that we must explicitly cast `domain` to a String. This is because WinRT strings are not like AutoHotkey or Win32 string types. Windows Runtime strings are immutable, reference-counted wide (UTF-16) strings represented by the [`HSTRING`](https://learn.microsoft.com/en-us/windows/win32/winrt/hstring) handle.
 
-In the projection, `HSTRING` handles are marshalled back into AutoHotkey strings implicitly. This is for performance reasons - if you were to pass a handle returned from a method *back* into WinRT method, we would be copying strings of unknowable size repeatedly for no benefit. Instead, you must explicitly call `ToString()` or use [`String`](https://www.autohotkey.com/docs/v2/lib/String.htm) in order to read the underlying string out of the `HSTRING`'s internal buffer.
+In the projection, `HSTRING` handles are never read back into AutoHotkey strings implicitly. This is for performance reasons - if you were to pass a handle returned from a method *back* into WinRT method, we would be copying strings of unknowable size repeatedly for no benefit. Instead, you must explicitly call `ToString()` or use [`String`](https://www.autohotkey.com/docs/v2/lib/String.htm) in order to read the underlying string out of the `HSTRING`'s internal buffer.
 
 The projection *will*, however, create temporary `HSTRING`s when passed native AHK strings as input parameters, as is done in the call to `Uri.CreateUri` above. However, if you're going to use the same string repeatedly, you can improve performance by creating your own `HSTRING` and passing the handle to these methods instead:
 
