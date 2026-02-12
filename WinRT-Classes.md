@@ -20,6 +20,18 @@ urlEscaped := Uri.EscapeComponent("fragment with spaces")
 MsgBox(String(urlEscaped)) ; fragment%20with%20spaces
 ```
 
+<details>
+<summary>What is a WinRT class, really?</summary>
+
+I'm glad you asked!
+
+The Windows Runtime is fundamentally just COM with some extra guarantees. A [class](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#runtime-classes) is really just a contract that Microsoft makes with us about which `QueryInterface` calls are guaranteed to succeed when. At the ABI level, they don't actually exist.
+
+A WinRT class is really just a COM interface extending `IInspectable`. It has a default interface, usually named `IClass` (e.g. the default interface for `Uri` is `IUri`), and *requires* some number of other interfaces. All it means for a class to require an interface is that querying it for said interface is guaranteed to succeed. Since `Uri` requires `IStringable`, we can query for `IStringable` with reckless abandon.
+
+Thus *calling* a WinRT method, conceptually, means querying it for the COM interface on which that method is defined, then calling that method on the interface. (The projection caches the results of these initial `QueryInterface` calls for performance.)
+</details>
+
 ## Working with WinRT Classes
 
 ### Strings
@@ -37,11 +49,13 @@ loop (100) {
 }
 ```
 
+Note that for objects that implement [`IStringable`](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.istringable?view=winrt-26100), you'll need to call `ToString()` twice - once for `IStringable.ToString()`, and again to read the handle's internal buffer.
+
 Further reading: [C++/WinRT: Working with Strings | Kenny Kerr](https://kennykerrca.wordpress.com/2018/02/28/cppwinrt-strings/) (Kenny Kerr's blog on C++/WinRT is excellent and I cannot recommend it enough)
 
 ### Parameterized Types (Generics)
 
-TODO
+Parameterized types - that is, generics like `IIterator<KeyValuePair<String, Object>>` - are handled transparently. Classes which support 
 
 All primitives passed to generic methods are boxed in `IPropertyValue` objects.
 
@@ -97,12 +111,47 @@ You can manually subscribe to a WinRT event by:
 
 The returned value is an [`EventRegistrationToken`](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.eventregistrationtoken?view=winrt-26100) which can be passed to `remove_*` to unsubscribe from the event.
 
-### I'm a nerd: what is a WinRT class, really?
+### Enumeration and `__Item`
 
-I'm glad you asked!
+Classes which require `IIterable` can be enumerated natively. The projection generates an [`__Enum`](https://www.autohotkey.com/docs/v2/Objects.htm#__Enum) method which internally calls `IIterable.First` to obtain an iterator. `IIterator` objects have [enum-compatible call methods](https://www.autohotkey.com/docs/v2/lib/Enumerator.htm), and can be used in for-loops directly.
 
-The Windows Runtime is fundamentally just COM with some extra guarantees. A [class](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#runtime-classes) is really just a contract that Microsoft makes with us about which `QueryInterface` calls are guaranteed to succeed when. At the ABI level, they don't actually exist.
+```autohotkey
+; WwwFormUrlDecoders are used to parse Url query parameters
+decoder := WwwFormUrlDecoder.CreateWwwFormUrlDecoder("?param1=value1&param2=value2&param3=value3")
+for(item in decoder) {
+    MsgBox(String(item.Name) ": " String(item.Value))
+}
+```
 
-A WinRT class is really just a COM interface extending `IInspectable`. It has a default interface, usually named `IClass` (e.g. the default interface for `Uri` is `IUri`), and *requires* some number of other interfaces. All it means for a class to require an interface is that querying it for said interface is guaranteed to succeed. Since `Uri` requires `IStringable`, we can query for `IStringable` with reckless abandon.
+Classes which require `IVector` or `IVectorView` can be indexed with [`__Item`](https://www.autohotkey.com/docs/v2/Objects.htm#__Item) using an Integer. Note that unlike native AutoHotkey arrays, WinRT arrays are always zero-indexed:
+``` autohotkey
+jsonArr := JsonArray.Parse("[0, 1, 2, 3]")
+jsonArr[0] := JsonValue.CreateNumberValue(4.0)
 
-Thus *calling* a WinRT method, conceptually, means querying it for the COM interface on which that method is defined, then calling that method on the interface. (The projection caches the results of these initial `QueryInterface` calls for performance.)
+MsgBox(jsonArr[0].GetNumber()) ; 4
+```
+
+Classes which implement `IMap` or `IMapView` can be similarly indexed with an object of the type of the map's key.
+
+### Asynchronous Methods
+
+Any method in the Windows Runtime which will more often than not take longer than 50ms will be [asynchronous](https://learn.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/concurrency) and will be suffixed with `-Async`. There is not always a synchronous variant of these. These methods run on background threads, so we can't use async programming patterns to their full potential with AHK. 
+
+> [!CAUTION]
+> ***It is never safe to register an event handler with an async action or operation***. Doing so ***will*** crash your program, either when the callback is registered it or when it is invoked. AutoHotkey is fundamentally single-threaded, there is no safe way to do true asynchronous programming with it.
+
+An async method will return one of the following interfaces:
+- [IAsyncAction](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.iasyncaction)
+- [IAsyncActionWithProgress](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.iasyncactionwithprogress-1)
+- [IAsyncOperation](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.iasyncoperation-1)
+- [IAsyncOperationWithProgress](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.iasyncoperationwithprogress-2)
+
+The projection provides the following helper methods on each of these interfaces:
+- `Await`: synchronously waits until the action is finished, then returns the result of the operation (or throws if it failed):
+- `AwaitWithCallback`: starts a timer (default: 250ms) which polls the event until it finishes, the invokes a callback with its results, or an error object if it fails.
+
+Both of these can be configured with an optional timeout and polling rate.
+
+Further reading:
+- [C++/WinRT: Understanding Async | Kenny Kerr](https://kennykerrca.wordpress.com/2018/03/01/cppwinrt-understanding-async/)
+- [C++/WinRT: Handling Async Completion | Keny Kerr](https://kennykerrca.wordpress.com/2018/03/08/cppwinrt-handling-async-completion/)
