@@ -70,9 +70,11 @@ Events are called synchronously in the order in which they are registered. Like 
 > 
 > If, on the `OnActivated` handler above, you registered an event on the `toast` parameter, the event is immediately unregistered when that wrapper class falls out of scope, even though it refers to the same logical class instance as `notification`.
 
+The projection's event handler is registered lazily the first time you register an event with it. It never unsubscribes from the event until the wrapper class falls out of scope, even if you remove all of your handlers from it.
+
 WinRT events are always called in a new [thread](https://www.autohotkey.com/docs/v2/misc/Threads.htm), but every handler registered to the event is called in the same thread.
 
-#### Handling Errors in Event Handlers
+#### Error handling (or the lack thereof)
 
 Uncaught errors thrown in WinRT event handlers are caught by the projection's handler. The projection will then return `E_FAIL` to the runtime (or the error's `number` property if it is an `OSError`). Depending on the event, the runtime may or may not raise an error in response to this.
 
@@ -84,6 +86,16 @@ The projection handler calls [`RoOriginateError`](https://learn.microsoft.com/en
 2. Calling that interface's [`GetErrorDetails`](https://learn.microsoft.com/en-us/windows/win32/api/restrictederrorinfo/nf-restrictederrorinfo-irestrictederrorinfo-geterrordetails) method.
 
 WinRT errors work similarly to Win32's LastError system - if another method calls `RoOriginateError`, the previous error information will be lost.
+
+#### Manually subscribing to events
+
+You can manually subscribe to a WinRT event by:
+1. Creating an interface implementation object with an `Invoke` method that takes the appropriate number of arguments
+    - Note that the runtime will pass its arguments as pointers which your handler will need to marshal manually if you intend to use them.
+2. Implementing the appropriate event handler with your implementation object
+3. Passing the interface implementation to the appropriate `add_*` method
+
+The returned value is an [`EventRegistrationToken`](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.eventregistrationtoken?view=winrt-26100) which can be passed to `remove_*` to unsubscribe from the event.
 
 ### I'm a nerd: what is a WinRT class, really?
 
