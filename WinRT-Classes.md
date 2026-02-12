@@ -49,6 +49,37 @@ The Windows Runtime [supports method overloads](https://learn.microsoft.com/en-u
 
 Additionally, because `__New` is also used to marshal pointers, class activation via `Call` is only supported for classes with argumentless constructors. Classes whose constructors take arguments have their constructors projected as static methods.
 
+### Events
+
+Windows Runtime events are projected using the same semantics as native AutoHotkey events like those of `Gui.Control` objects or [`OnError`](https://www.autohotkey.com/docs/v2/lib/OnError.htm). If a class has events, you register handlers to them using `On*`:
+
+```autohotkey
+notification := ToastNotification.CreateToastNotification(toastXml)
+notification.OnActivated((toast, obj) => MsgBox("User clicked " String(obj.As(ToastActivatedEventArgs).Arguments)))
+```
+
+Events are called synchronously in the order in which they are registered. Like with other AutoHotkey events, you can prepend an event to the list by passing `-1` to the handler's second argument, or remove an event by passing `0`. Like with native AutoHotkey events, a handler can prevent the execution of further handlers by returning a non-zero Integer value. Note that this must be a pure Integer, not a numeric string.
+
+> [!WARNING]
+> Events are specific to wrapper class instances, not logical class instances. 
+> 
+> If, on the `OnActivated` handler above, you registered an event on the `toast` parameter, the event is immediately unregistered when that wrapper class falls out of scope, even though it refers to the same logical class instance as `notification`.
+
+WinRT events are always called in a new [thread](https://www.autohotkey.com/docs/v2/misc/Threads.htm), but every handler registered to the event is called in the same thread.
+
+#### Handling Errors in Event Handlers
+
+Uncaught errors thrown in WinRT event handlers are caught by the projection's handler. The projection will then return `E_FAIL` to the runtime (or the error's `number` property if it is an `OSError`). Depending on the event, the runtime may or may not raise an error in response to this.
+
+> [!CAUTION]
+> You should avoid throwing errors in WinRT event handlers, as they cannot be propagated, cannot reliably be detected, and may be lost if you don't retrieve the information soon enough.
+
+The projection handler calls [`RoOriginateError`](https://learn.microsoft.com/en-us/windows/win32/api/roerrorapi/nf-roerrorapi-rooriginateerror) for any thrown errors to record the error with the runtime. Because this method only allows error messages up to 512 characters, the error's callstack is not included in it. You can [retrieve](https://stackoverflow.com/a/40584940) this error information by:
+1. Calling [`GetRestrictedErrorInformation`](https://learn.microsoft.com/en-us/windows/win32/api/roerrorapi/nf-roerrorapi-getrestrictederrorinfo?redirectedfrom=MSDN) to retrieve an [`IRestrictedErrorInfo`](https://learn.microsoft.com/en-us/windows/win32/api/restrictederrorinfo/nn-restrictederrorinfo-irestrictederrorinfo?redirectedfrom=MSDN) interface
+2. Calling that interface's [`GetErrorDetails`](https://learn.microsoft.com/en-us/windows/win32/api/restrictederrorinfo/nf-restrictederrorinfo-irestrictederrorinfo-geterrordetails) method.
+
+WinRT errors work similarly to Win32's LastError system - if another method calls `RoOriginateError`, the previous error information will be lost.
+
 ### I'm a nerd: what is a WinRT class, really?
 
 I'm glad you asked!
