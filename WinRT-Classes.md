@@ -59,12 +59,92 @@ Further reading: [C++/WinRT: Working with Strings | Kenny Kerr](https://kennyker
 
 ### Parameterized Types (Generics)
 
-Parameterized types - that is, generics like `IIterator<KeyValuePair<String, Object>>` - are handled transparently. Classes which support 
+Parameterized types - that is, generics like `IIterator<KeyValuePair<String, Object>>` - are handled transparently. Classes which return parameterized interfaces return those interfaces with their type arguments already bound. When you retrieve the `Current` property of the `IIterator` described here, it is automatically marshalled in as an `IKeyValuePair<String, Object>`.
 
-All primitives passed to generic methods are boxed in `IPropertyValue` objects.
+All primitives passed to generic methods are boxed in `IPropertyValue` objects. Strings are generally passed as `HSTRING` handles.
 
 > [!NOTE]
 > Most of the quality-of-life features that the projection provides, like automatic string marshalling, will not work for methods of parameterized types. This is because we cannot know at generation time what the type of the argument will be, and thus cannot know if the transformation is safe.
+
+Note that because parameterized types have their own IIDs (PIIDS) and the projection does not currently encode enough information to calculate these, it is not possible to query a class or interface for a parameterized interface. The generator treats these piids as generation-time constants. This means that while it is possible to call `First()` on a class that implements `IIterable`, it is not possible to cast it to an `IIterable`:
+
+```autohotkey
+iterator := iterableObj.First()                ; Succeeds
+iterator := iterableObj.As(IIterable).First()  ; ENOINTERFACE
+```
+
+<details>
+<summary>Parameterized  types under the hood</summary>
+
+AutoHotkey does not support type arguments, and it barely has a type system to begin with. All type information needs to be encoded at the instance level. 
+
+The projection handles this by using *functions* that marshal pointers as the appropriate types as the type arguments (occasionally referred to in the codebase as "marshaller binding"). For most classes this is simply the class's static `Call` method, but in some cases, it is an anonymous function. Primitives, for example, are boxed as [`IPropertyValue`](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.ipropertyvalue?view=winrt-26100) interfaces, so the projection will both marshal the interface *and* unbox the primitive value using a fat-arrow function like this:
+
+```autohotkey
+; For Int32 - IPropertyValues have many Get* methods
+(ptr) => IPropertyValue(ptr).GetInt32()
+```
+
+All interfaces which have type parameters include them in their constructors *before* the pointer to marshal (thus the API for marshalling a pointer is always to simply call a function with a pointer). A simple case might look like:
+
+```autohotkey
+; WwwFormUrlDecoder.First creates an `IIterable<IWwwFormUrlDecoderEntry>`
+this.__IIterable := IIterable(IWwwFormUrlDecoderEntry, outPtr)
+```
+
+But of course parameterized type parameters can *themselves* be parameterized types, which we can handle by binding a partially-bound marshaller for the whole type instead of just passing a constructor. These can be arbitrarily deep (though it's rare to go more than 3 layers in practice). For example, here's `IJsonValue` binding `KeyValuePair<String, JsonValue>`:
+
+```autohotkey
+; this.__IIterable here is of type IIterable<IKeyValuePair<String, JsonValue>>
+this.__IIterable := IIterable(IKeyValuePair.Call.Bind(IKeyValuePair, (ptr) => HSTRING({ Value: ptr }), IJsonValue), outPtr)
+```
+
+Parameterized types know nothing about any of this. They simply see a variable. In `IIterable`, we can store this marshalling function...
+
+```autohotkey
+__New(T, ptr, callbackCreateFlags := "") {
+    super.__New(ptr, callbackCreateFlags)
+
+    ; Register generic parameter types
+    this.T := T
+}
+```
+
+...and pass it around blindly (here the `IIterable` is passing it's generic argument to `IIterator`):
+
+```autohotkey
+; The return value of IIterable.First
+return IIterator(this.T, output_)
+```
+
+We return values of its type by simply calling this function with the pointer we wish to wrap:
+
+```autohotkey
+; The return statement in IIterator.get_Current
+return this.T.Call(output_)
+```
+
+The crucial point is that a bound constructor ***must always take a single pointer*** and return some object - it has absolutely no other requirements. In this example, the object returned from `IIterator.get_Current` is an `IKeyValuePair` interface with an anonymous function and `IJsonValue.Call` as its bound marshallers, but it could easily be a runtime class, an `HSTRING`, or a primitive. In our case, the `IKeyValuePair` can now use the functions bound to it marshal its methods' return values back into AutoHotkey.
+
+To callers, this is entirely transparent:
+
+```autohotkey
+for(pair in myJsonObject) {
+    switch (pair.value.valueType) {
+        case JsonValueType.Boolean:
+            <...>
+        case JsonValueType.Number:
+            <...>
+        <...>
+    }
+}
+```
+
+It's important to note that parameterized interfaces know absolutely nothing about their parameters. *Runtime classes* contain all of the concrete type information, in the metadata and in the projection. This is the primary reason why you can't just cast an iterable object to an `IIterable` - `IIterable` doesn't actually encode any information about the things it iterates. Only classes which require `IIterable` have any information about its type parameters.
+
+</details>
+
+Further reading: [MSDN](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#parameterized-types)
 
 ### Method Overloads
 
