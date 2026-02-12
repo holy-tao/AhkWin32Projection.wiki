@@ -25,11 +25,15 @@ MsgBox(String(urlEscaped)) ; fragment%20with%20spaces
 
 I'm glad you asked!
 
-The Windows Runtime is fundamentally just COM with some extra guarantees. A [class](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#runtime-classes) is really just a contract that Microsoft makes with us about which `QueryInterface` calls are guaranteed to succeed when. At the ABI level, they don't actually exist.
+The Windows Runtime is fundamentally "just" COM with some extra guarantees. A [class](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#runtime-classes) is really just a contract that Microsoft makes with us about which `QueryInterface` calls are guaranteed to succeed when. At the ABI level, they don't actually exist.
 
-A WinRT class is really just a COM interface extending `IInspectable`. It has a default interface, usually named `IClass` (e.g. the default interface for `Uri` is `IUri`), and *requires* some number of other interfaces. All it means for a class to require an interface is that querying it for said interface is guaranteed to succeed. Since `Uri` requires `IStringable`, we can query for `IStringable` with reckless abandon.
+A WinRT class is really just a COM interface extending [`IInspectable`](https://learn.microsoft.com/en-us/windows/win32/api/inspectable/nn-inspectable-iinspectable). It has a default interface, usually named `IClass` (e.g. the default interface for `Uri` is `IUri`), which is the "main" interface for the class, and *requires* some number of other interfaces. All it means for a class to require an interface is that querying it for said interface is guaranteed to succeed. Since `Uri` requires `IStringable`, we can query for `IStringable` with reckless abandon, and consider `IStringable`'s methods (really just the one - `ToString`) to be "instance" methods for any `Uri` objects we may create.
 
-Thus *calling* a WinRT method, conceptually, means querying it for the COM interface on which that method is defined, then calling that method on the interface. (The projection caches the results of these initial `QueryInterface` calls for performance.)
+Thus *calling* a WinRT method, conceptually, means querying it for the COM interface on which that method is defined, then calling that method on the interface. (The projection caches the results of these initial `QueryInterface` calls for performance.) 
+
+Language projections like this one hide the details of this process and allow users to simply call `Uri.ToString()` without worrying about which interface implements what. All of WinRT's fancy high-level concepts, from events to classes to class composition, are ultimately just guarantees or requirements about which COM interfaces an object must implement. An event handler, for example, is just a COM interface with an `Invoke` method, a property is a getter and a setter.
+
+You can read more about classes at [MSDN](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system#runtime-classes).
 </details>
 
 ## Working with WinRT Classes
