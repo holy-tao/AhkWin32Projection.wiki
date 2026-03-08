@@ -2,6 +2,9 @@ The projection provides a relatively simple way to _implement_ COM interfaces as
 
 To implement an interface instead of initialize one with a pointer, simply pass an implementation object to its constructor.
 
+> [!IMPORTANT]
+> When you're done using your implemented interface, you must call `Dispose()` on it, or your script will leak callback pointers and the objects which contain their functions.
+
 #### Reference Counting
 COM interface implementation proxies store their reference count in the `refCount` property. You should never modify this value directly. If the AutoHotkey object falls out of scope with a reference count greater than zero, a MemoryError is thrown.
 
