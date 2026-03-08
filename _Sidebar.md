@@ -4,8 +4,6 @@
 - COM
   - [Using COM Interfaces](./Using-COM-Interfaces)
   - [Implementing COM Interfaces](./Implementing-COM-Interfaces)
-- [The Windows Runtime](./The-Windows-Runtime)
-  - [Windows Runtime Classes](./WinRT-Classes)
 
 ### API Documentation
 - [`Win32Struct`](./Win32Struct)
