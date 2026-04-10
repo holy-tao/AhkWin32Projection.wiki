@@ -67,25 +67,25 @@ arrayObj := CStyleArrayList(elementType, dllCallType, length)
 ```
 
 #### elementType
-> Type: [Class](https://www.autohotkey.com/docs/v2/lib/Class.htm)
->
-> The type of the elements of the array. The array object will use this class's `sizeof` property to determine the size in bytes of the individual elements. If this value is [`Primitive`](https://www.autohotkey.com/docs/v2/Objects.htm#primitive), `dllCallType` specifies the type of the element.
->
-> If `elementType` is a Class other than `Primitive`, items retrieved from the array are marshalled as it using `elementType.Call(ptr)`, where `ptr` is a pointer to the first byte of the item. The class's [`Call`](https://www.autohotkey.com/docs/v2/lib/Object.htm#Call) method must be designed to support this. The class must also implement a `CopyTo` method that takes a pointer and copiers its logical memory to that location. All struct proxy classes included in the bindings support this.
->
-> If `elementType` is `Primitive`, items are retrieved using [`NumGet`](https://www.autohotkey.com/docs/v2/lib/NumGet.htm), and their type is detremined by that function.
+Type: [Class](https://www.autohotkey.com/docs/v2/lib/Class.htm)
+
+The type of the elements of the array. The array object will use this class's `sizeof` property to determine the size in bytes of the individual elements. If this value is [`Primitive`](https://www.autohotkey.com/docs/v2/Objects.htm#primitive), `dllCallType` specifies the type of the element.
+
+If `elementType` is a Class other than `Primitive`, items retrieved from the array are marshalled as it using `elementType.Call(ptr)`, where `ptr` is a pointer to the first byte of the item. The class's [`Call`](https://www.autohotkey.com/docs/v2/lib/Object.htm#Call) method must be designed to support this. The class must also implement a `CopyTo` method that takes a pointer and copiers its logical memory to that location. All struct proxy classes included in the bindings support this.
+
+If `elementType` is `Primitive`, items are retrieved using [`NumGet`](https://www.autohotkey.com/docs/v2/lib/NumGet.htm), and their type is detremined by that function.
 
 #### dllCallType
-> Type: [String](https://www.autohotkey.com/docs/v2/lib/String.htm)
->
-> The [`DllCall` type](https://www.autohotkey.com/docs/v2/lib/DllCall.htm#types) of the elements of the array. Required if `elementType` is `Primitive`. Otherwise, the second parameter in `__New` is assumed to be `length` (see below).
+Type: [String](https://www.autohotkey.com/docs/v2/lib/String.htm)
+
+The [`DllCall` type](https://www.autohotkey.com/docs/v2/lib/DllCall.htm#types) of the elements of the array. Required if `elementType` is `Primitive`. Otherwise, the second parameter in `__New` is assumed to be `length` (see below).
 
 #### length
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
->
-> The starting length of the array. The underlying buffer's capacity is initialized to twice this amount (or 1 if `length` is 0).
->
-> Note that initializing an array does not initialize its memory, so the _values_ of the starting elements, if any, are arbitrary. You should only initialize an array with a length greater than 0 if you intend to immediately set its members.
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The starting length of the array. The underlying buffer's capacity is initialized to twice this amount (or 1 if `length` is 0).
+
+Note that initializing an array does not initialize its memory, so the _values_ of the starting elements, if any, are arbitrary. You should only initialize an array with a length greater than 0 if you intend to immediately set its members.
 
 ---
 
@@ -97,9 +97,9 @@ CStyleArrayListObj.Push([value1, value2, ..., valueN])
 ```
 
 #### valueN
-> Type: [elementType](#elementtype-1)
->
-> Zero or more values to add to the end of the array. Values are appended in the order provided.
+Type: [elementType](#elementtype-1)
+
+Zero or more values to add to the end of the array. Values are appended in the order provided.
 
 ---
 
@@ -124,14 +124,14 @@ CStyleArrayListObj.InsertAt(index, [value1, value2, ..., valueN])
 ```
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The 1-based index at which to insert the new values
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+ 
+The 1-based index at which to insert the new values
 
 #### valueN
-> Type: [elementType](#elementtype-1)
->
-> Zero or more values to add to the end of the array. Values are appended in the order provided.
+Type: [elementType](#elementtype-1)
+
+Zero or more values to add to the end of the array. Values are appended in the order provided.
 
 ---
 
@@ -142,9 +142,9 @@ oldVal := CStyleArrayListObj.RemoveAt(index)
 ```
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The 1-based index from which to insert the value
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The 1-based index from which to insert the value
 
 ---
 
@@ -156,14 +156,14 @@ item := cStyleArrayListObj.Get(index, [default])
 ```
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The 1-based index of the item to retrieve
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The 1-based index of the item to retrieve
 
 #### default
-> Type: [Any](https://www.autohotkey.com/docs/v2/lib/Any.htm)
->
-> Ignored. Provided for conformance with the native AutoHotkey Array API.
+Type: [Any](https://www.autohotkey.com/docs/v2/lib/Any.htm)
+
+Ignored. Provided for conformance with the native AutoHotkey Array API.
 
 #### Return Value
 Type: [Object](https://www.autohotkey.com/docs/v2/lib/Object.htm) | [Number](https://www.autohotkey.com/docs/v2/lib/Number.htm)
@@ -180,14 +180,14 @@ cStyleArrayListObj.Set(index, value)
 ```
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The 1-based index of the item to set
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The 1-based index of the item to set
 
 #### value
-> Type: [Object](https://www.autohotkey.com/docs/v2/lib/Object.htm) | [Number](https://www.autohotkey.com/docs/v2/lib/Number.htm)
->
-> The value to set. The type of `value` depends on [`elementType`](#elementtype-1).
+Type: [Object](https://www.autohotkey.com/docs/v2/lib/Object.htm) | [Number](https://www.autohotkey.com/docs/v2/lib/Number.htm)
+
+The value to set. The type of `value` depends on [`elementType`](#elementtype-1).
 
 ---
 
@@ -201,9 +201,9 @@ indexIsValid := CStyleArrayListObj.Has(index)
 This method is provided largely for conformance to the native Array API. Native AutoHotkey arrays can be sparse, so items can be unset. However, this is not the case for C-style arrays, as an index is a pointer into a region of memory that always has _some_ value.
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The 1-based index to check
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The 1-based index to check
 
 ---
 
@@ -238,14 +238,14 @@ for(index, value in cStyleArrayObj) { ... }
 Returns a new [enumerator](https://www.autohotkey.com/docs/v2/lib/Enumerator.htm). This method is typically not called directly. Instead, the array object is passed directly to a [for-loop](https://www.autohotkey.com/docs/v2/lib/For.htm), which calls `__Enum` once and then calls the enumerator once for each iteration of the loop. Each call to the enumerator returns the next array element. The for-loop's variables correspond to the enumerator's parameters, which are:
 
 #### index
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
-> 
-> The array index, typically the same as [`A_Index`](https://www.autohotkey.com/docs/v2/Variables.htm#Index). This is present only in the two-parameter mode.
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm)
+
+The array index, typically the same as [`A_Index`](https://www.autohotkey.com/docs/v2/Variables.htm#Index). This is present only in the two-parameter mode.
 
 #### value
-> Type: [Object](https://www.autohotkey.com/docs/v2/lib/Object.htm) | [Number](https://www.autohotkey.com/docs/v2/lib/Number.htm)
->
-> The value. The type of `value` depends on [`elementType`](#elementtype-1)
+Type: [Object](https://www.autohotkey.com/docs/v2/lib/Object.htm) | [Number](https://www.autohotkey.com/docs/v2/lib/Number.htm)
+
+The value. The type of `value` depends on [`elementType`](#elementtype-1)
 
 ---
 
