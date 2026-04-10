@@ -62,14 +62,14 @@ guidObj := Guid(ptrOrGuidString)
 ```
 
 #### ptrOrGuidString
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm) | [String](https://www.autohotkey.com/docs/v2/lib/String.htm)
->
-> One of the following values:
-> - A pointer to a Guid structure in memory at which to initialize the proxy
-> - 0, to initialize a new, empty proxy
-> - A string representation of a Guid in the format `{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}`
-> 
-> If passed 0 or a Guid string, the proxy is backed by a new Buffer. If passed a String, the method creates the Guid using [`CLSIDFromString`](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-clsidfromstring).
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm) | [String](https://www.autohotkey.com/docs/v2/lib/String.htm)
+
+One of the following values:
+  - A pointer to a Guid structure in memory at which to initialize the proxy
+  - 0, to initialize a new, empty proxy
+  - A string representation of a Guid in the format `{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}`
+
+If passed 0 or a Guid string, the proxy is backed by a new Buffer. If passed a String, the method creates the Guid using [`CLSIDFromString`](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-clsidfromstring).
 
 ---
 
@@ -81,9 +81,9 @@ guidsEqual := guidObj.Equals(other)
 ```
 
 #### other
-> Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm) | Guid
->
-> A Guid structure or pointer to one. If this is a raw pointer, `Equals` is equvalent to [`Win32Struct.MemoryEquals(other)`](./Win32Struct.md#memoryequals), but if `other` is an object, `Equals` will type check it.
+Type: [Integer](https://www.autohotkey.com/docs/v2/lib/Integer.htm) | Guid
+
+A Guid structure or pointer to one. If this is a raw pointer, `Equals` is equvalent to [`Win32Struct.MemoryEquals(other)`](./Win32Struct.md#memoryequals), but if `other` is an object, `Equals` will type check it.
 
 #### Return Value
 Type: [Boolean](https://www.autohotkey.com/docs/v2/Concepts.htm#boolean)
