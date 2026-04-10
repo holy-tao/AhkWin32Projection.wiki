@@ -42,16 +42,6 @@ COM objects created by Win32 API calls are created in the address space of the d
 > [!CAUTION]
 > A COM object's dll must remain loaded for the ***entirety of the object's lifetime***. If the dll is unloaded before the object, the object will be invalidated, and future calls to its methods (including the `Release()` when the proxy is disposed of) will cause access violations, crashing your program.
 
-### Casting
-
-You can "cast" a COM interface (or Windows Runtime class) to another interface using `As`:
-
-```autohotkey
-unk := myInterface.As(IUnknown)
-```
-
-This method takes a projection interface or WinRT class wrapper type and attempts to query the current type for its `IID`. If this fails, a `TypeError` is thrown, otherwise, the pointer is wrapped with the appropriate object and returned to the caller.
-
 ### Working with COM Interfaces
 
 #### Reference Counting
