@@ -56,4 +56,11 @@ You can pass an `AhkWin32` handle to a function without first dereferencing it -
 
 ### Variadic Functions
 
-Variadic functions are not yet supported - see [#10](https://github.com/holy-tao/AhkWin32Projection/issues/10) for more details.
+Variadic functions are supported, but because the metadata doesn't carry any type information about the variadic arguments (and sometimes such information cannot exist, for example for `printf` style functions), the variadic arguments themselves must be passed as `DllCall` type / value pairs:
+
+```autohotkey
+nChars := WindowsAndMessaging.wsprintfW(buf, "%d World! %s", "int", 42, "ptr", StrPtr("hello"))
+result := StrGet(buf, "UTF-16")
+
+MsgBox(result) ; "Hello World! 42"
+```
